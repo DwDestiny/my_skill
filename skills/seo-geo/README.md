@@ -19,7 +19,7 @@
 | `references/01`–`07` | 抓取与索引、海外与国内引擎、结构化数据、内容写法、度量、争议做法 |
 | `references/08-案例yonty-app.md` | yonty.app 官网案例与差距清单样例 |
 | `references/09-证据台账.md` | 公开来源、访问日期、已更正条目 |
-| `references/10`–`11` | SERP 与页面形态、找词与筛词 |
+| `references/10`–`12` | SERP 与页面形态、找词与筛词、外链与站外提及 |
 
 ## 安装
 
