@@ -39,6 +39,7 @@
 | ui-visual-qa | [`plugins/ui-delivery/skills/ui-visual-qa/`](plugins/ui-delivery/skills/ui-visual-qa/SKILL.md) | v0.2.1 · UI 交付套件；`skills/ui-visual-qa/` 为兼容软链 | 在真实浏览器逐步点击旅程，对照视觉基线并记录页面证据和结论 |
 | ui-visual-walkthrough | `skills/ui-visual-walkthrough/` | 已入库 | 对真实运行站点做无基线逐屏视觉走查：双视口截图 + DOM/CSS 探针实证（容器边界/hover 死区/字号分布/截断溢出），产出每条内嵌截图的分级 issue 台账 |
 | preview-annotate | [`skills/preview-annotate/`](skills/preview-annotate/README.md) | 已入库 | 把静态前端构建发成临时公开链接（Cloudflare 快速隧道，不用账号），评审人在页面上点选组件写批注，智能体读批注逐条修改 |
+| seo-geo | [`skills/seo-geo/`](skills/seo-geo/README.md) | 已入库 | 给网站做 SEO 与 GEO：先量基线，按清单查抓取索引、结构化数据、内容写法，出带证据等级和复核日的差距清单；国内外引擎分开写 |
 | feishu-claude-bot | [`skills/feishu-claude-bot/`](skills/feishu-claude-bot/README.md) | v3.2.2 · 已入库 | 把本机 Claude Code 接进飞书和企业微信做群聊/私聊机器人，大活儿派成后台长任务（同事派的先找主人批；协调人按角色模板派活，每个项目有自己的兄弟智能体并接着上下文干；验证命令当闸门，检查点和额度提醒，GitHub 仓库可放到 Claude 云端跑）：先问运行位置、渠道和应用、人设、表达风格和边界，再生成实例；可按群开旁听（不 @ 也读，自己决定接不接话）；钩子硬拦身份和私密路径，附跨会话缓存验证 |
 | content-blueprint | `skills/content-blueprint/` | v0.1 · 配对使用 | 把资料和目标拆成讲解蓝图：受众、可测结果、内容取舍、形式选择、断言来源与可信度；产物交给 design-techniques 的手法子 skill（详见该目录 `README.md`） |
 | catalog | [`plugins/design-techniques/skills/catalog/`](plugins/design-techniques/skills/catalog/SKILL.md) | v0.2.0 · design-techniques 插件入口 | 手法索引：按内容选已验证的视觉手法，再交给对应子 skill |
@@ -160,6 +161,7 @@ scripts/check_skill_structure.sh skills/geb-project-doc-system
 python3 tests/test_geb_project_doc_system.py
 tests/smoke_visual_ppt_deck_builder.sh
 scripts/check_skill_structure.sh skills/preview-annotate
+scripts/check_skill_structure.sh skills/seo-geo
 python3 tests/test_preview_annotate.py
 scripts/check_skill_structure.sh skills/feishu-claude-bot
 python3 tests/test_feishu_claude_bot.py
@@ -223,6 +225,11 @@ skills/
     README.md                    # 手册门面 + 前置条件 + 最小可跑示例
     agents/openai.yaml
     references/cookbook.md       # 进阶配方与排障速查
+  seo-geo/
+    SKILL.md
+    README.md                    # 门面：解决什么问题、内容、安装
+    agents/openai.yaml
+    references/                  # 01–09：抓取索引、引擎、结构化数据、内容、度量、案例、证据台账
   preview-annotate/
     SKILL.md
     README.md                    # 门面：截图、前置条件、安装
@@ -340,6 +347,7 @@ Instead of growing one giant global prompt, each workflow becomes a focused Skil
 | ui-visual-qa | [`plugins/ui-delivery/skills/ui-visual-qa/`](plugins/ui-delivery/skills/ui-visual-qa/SKILL.md) | v0.2.1 · UI Delivery suite; `skills/ui-visual-qa/` is a compatibility symlink | Click real user journeys, compare running pages to baselines, and record evidence and verdict |
 | ui-visual-walkthrough | `skills/ui-visual-walkthrough/` | Available | Baseline-free screen-by-screen visual audit of a running site: dual-viewport screenshots plus DOM/CSS probes (container boundaries, hover dead zones, font-size census, truncation/overflow), producing a severity-graded issue ledger with inline screenshots |
 | preview-annotate | [`skills/preview-annotate/`](skills/preview-annotate/README.md) | Available | Publish a static front-end build as a temporary public link (Cloudflare quick tunnel, no account); reviewers click components on the page to leave comments, and the agent reads and fixes each one |
+| seo-geo | [`skills/seo-geo/`](skills/seo-geo/README.md) | Available | SEO and GEO playbook: measure a baseline, run crawl/index, schema and content checklists, deliver a ranked gap list with evidence grades and review dates; overseas and China engines kept separate |
 | feishu-claude-bot | [`skills/feishu-claude-bot/`](skills/feishu-claude-bot/README.md) | v3.2.2 · Available | Connect your local Claude Code to Feishu (Lark) and WeCom as a group and private chat bot that also runs long background tasks (colleague requests need owner approval; a coordinator dispatches by role templates, each project gets its own sibling agents that keep their context; a verify command gates completion, budget checkpoints and quota alerts, GitHub repos can run in Claude cloud): asks where it runs, which channels and app, persona, speaking style and boundaries, then scaffolds the instance; optional per-group listening mode (reads non-@ messages and decides itself whether to chime in); hooks enforce identity and private paths; includes a cross-session cache check |
 
 ## Topic Indexes
@@ -459,6 +467,7 @@ scripts/check_skill_structure.sh skills/geb-project-doc-system
 python3 tests/test_geb_project_doc_system.py
 tests/smoke_visual_ppt_deck_builder.sh
 scripts/check_skill_structure.sh skills/preview-annotate
+scripts/check_skill_structure.sh skills/seo-geo
 python3 tests/test_preview_annotate.py
 scripts/check_skill_structure.sh skills/feishu-claude-bot
 python3 tests/test_feishu_claude_bot.py

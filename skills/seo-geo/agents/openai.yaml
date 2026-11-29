@@ -1,0 +1,7 @@
+interface:
+  display_name: "SEO 与 GEO 工作手册"
+  short_description: "给网站做 SEO 体检和 AI 搜索引用优化"
+  default_prompt: "Use $seo-geo to audit a website for SEO and GEO: measure the baseline, run the crawl/index and schema checklists, and produce a ranked gap list with evidence grades and review dates."
+
+policy:
+  allow_implicit_invocation: true
