@@ -10,12 +10,12 @@
 3. 取“展示多、点击少”的问句，到 Pages 里找 Google 已经在展示的那一页，把问句加成 H2，前两句直答并带一个具体事实。该页没有对应内容才新建。[判断 2026-11-30，社区经验帖；“模型更爱抄这种块”是 [传闻]]
 4. 中文查询没有空格，第 2 点的正则对中文无效。近似办法：按字数过滤（如 `^.{15,}$`，15 是起点，按站点数据调），或含“怎么、如何、哪个好、区别、推荐”等问句词（`怎么|如何|哪个好|有什么区别|推荐`）。[判断 2026-11-30，未实跑；中文引擎走 `03`，此办法只用于在 GSC 里看到的中文查询]
 5. 购买意图词：`\b(vs|versus|compare|compared|comparing|comparisons?|alternatives?|competitors?|instead of|replacements?|better than|difference between|switch from|switching from)\b`。[判断 2026-11-30]
-6. 已排在 4–20 名的 vs / alternatives 查询，说明这页还有空间：先改这页，或拆出专门对比页（写法见第 7 节）。
+6. 已排在 4–20 名的 vs / alternatives 查询，说明这页还有空间：先改这页，或拆出专门对比页（写法见第 7 节）。[判断 2026-11-30]
 
 ## 2. 排名 4–20 的老页：先改再写
 - 先改 title 和 H1：用这页已经拿到的查询词重写；改标题要人批（`SKILL.md` 第 1 节第 6 步）。[判断 2026-11-30]
 - 不先写新文章。同一主题已有页面时，新文章会蚕食（keyword cannibalization）老页。[判断 2026-11-30]
-- 改完 2–3 周后看同一批查询的展示、点击、名次（复查周期见 `06` 第 7 条）。
+- 改完 2–3 周后看同一批查询的展示、点击、名次（复查周期见 `06` 第 9 条）；2–3 周只看老页改动，新页按 `06` 的 2–3 个月。[判断 2026-11-30]
 
 ## 3. 每周内链一轮
 1. 拉 GSC，取每页排名最好的查询词，当作自然锚文本。
@@ -24,17 +24,17 @@
 4. 锚文本要自然，不堆同一个词；内链总规则见 `05`。
 
 ## 4. Bing AI Performance
-- 菜单与字段原名：AI Performance 报告里有 Total Citations、Average cited pages、Grounding queries、Page-level citation activity（2026-02 公开预览）[已核实 2026-11-30，官方：blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview]。
+- 菜单与字段原名：AI Performance 报告里有 Total Citations、Average Cited Pages、Grounding queries、Page-level citation activity（2026-02 公开预览）[已核实 2026-11-30，官方：blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview]。
 - 2026-06 加入 Intents（把 grounding query 分成 Informational、Commercial、Navigational 等类）、Topics、Citation Share（该站占某个 grounding query 全部引用的百分比）、Compare（对比上一时段）；预览功能，不是所有站点都有 [已核实 2026-11-30，官方：blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare]。
 - 查询-页面对应（grounding query–page mapping）：能看某个 grounding query 引了哪些页，也能反查某页被哪些 grounding query 引用，多对多 [判断 2026-11-30，微软广告官方博客转述；菜单里的确切位置未亲自点开核对]。
 - 用法：Intents 里先看 Commercial 和对比类，再看对应页；Copilot 引的是旧博客而你有更好的对比页，就改被引的那页，不新建；被引的页先写厚（补事实、价格、取舍）。每周或每两周看一次。[判断 2026-11-30]
-- 数据是抽样，不表示排名或页面在答案里的角色；样本很小时只看趋势。
+- Grounding queries 是抽样数据；Average Cited Pages 和 Page-level 两项不表示排名或页面在答案里的角色；样本很小时只看趋势。[已核实 2026-11-30，同上 Bing 2026-02 官方页]
 - “ChatGPT 部分场景会查 Bing 结果”：官方页未查到说明，[传闻 2026-11-30]，不据此做决策，但 Bing 本身有 Copilot 与站长工具，值得接入。
 - 接入：站点加进 Bing Webmaster Tools，提交 sitemap（见 `01`）。
 
 ## 5. Brave
 - Brave Search 官方站长提交入口：未核实（2026-11-30）。官方帮助页需脚本渲染，没取到正文；社区版主的回复称有一个重新抓取的提交页（search.brave.com/submit-url），另有人称没有 Google 那样的站长控制台，都是二手 [传闻]。
-- 稳妥做法：先在 `01` 里放行 Brave 的爬虫，保证 sitemap 与原始 HTML 可抓；提交入口以官方页为准，核实前不当验收项。
+- 稳妥做法：确认 robots.txt 没有按 UA 白名单把 Brave 挡掉（Brave 爬虫 UA 未核实），保证 sitemap 与原始 HTML 可抓；提交入口以官方页为准，核实前不当验收项。
 
 ## 6. 问题集四档与被引第三方页
 - 记录档位：named（被提到名字）、cited（链接了你的页）、recommended（被推荐）、missing（没出现）。missing 就是待办。字段见 `06`。[判断 2026-11-30]
