@@ -19,7 +19,8 @@
 | `references/01`–`07` | 抓取与索引、海外与国内引擎、结构化数据、内容写法、度量、争议做法 |
 | `references/08-案例yonty-app.md` | yonty.app 官网案例与差距清单样例 |
 | `references/09-证据台账.md` | 公开来源、访问日期、已更正条目 |
-| `references/10`–`13` | SERP 与页面形态、找词与筛词、外链与站外提及、GSC 与 Bing 后台工作法 |
+| `references/10`–`14` | SERP 与页面形态、找词与筛词、外链与站外提及、GSC 与 Bing 后台工作法、铺页与借流量 |
+| `references/15`–`17` | AI 可见度测量方法（提示词、竞品、采集、打分）、结论校验与复测、引用打法与案例；方法参考 OpenAEO（MIT） |
 
 ## 安装
 
