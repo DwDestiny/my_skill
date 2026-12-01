@@ -36,7 +36,9 @@ port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 # am serve 对根路径回 "Not found"。隧道断了时 Cloudflare 回的是错误页，所以用这句判断整条链路是通的
 healthy() { [ "$(curl -s -m 8 "$1/" 2>/dev/null || true)" = "Not found" ]; }
 
-if command -v setsid >/dev/null 2>&1; then detach=(setsid nohup); else detach=(nohup); fi
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true >/dev/null 2>&1; then
+  detach=(setsid nohup systemd-run --user --scope --quiet --)   # 另开 scope：从机器人等服务里起的预览，服务重启时不会一起停
+elif command -v setsid >/dev/null 2>&1; then detach=(setsid nohup); else detach=(nohup); fi
 
 stop_all() {
   local p

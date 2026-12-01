@@ -9,6 +9,8 @@ metadata:
 
 > v3.2.2 · 2026-11-21 · 来源：一个工作群机器人实例上线首日的实测经验。版本历史见文末“变更记录”
 
+> **已冻结（2026-11-22）**：本 skill 停在 3.2.2，只修 bug。新功能和新实例都用 Yonty Bot 仓库（github.com/DwDestiny/yonty-bot），搭建看它的 `docs/guide.md`，升级重跑它的 `scripts/scaffold.py`。不要再用本 skill 的 scaffold 重跑已迁到 1.0 的实例，会把代码降回 3.2.2。
+
 ## 它是什么
 
 一个常驻进程（`bridge.py`）每个渠道开一个接收线程：飞书用 `lark-cli event consume`，企业微信用子进程 `wecom_gateway.mjs`（官方 SDK 长连接）。两边的消息归一成同一种事件，每个会话交给一个无头 `claude -p` 会话处理，结果按原渠道回去。企微细节见 [references/wecom.md](references/wecom.md)。
