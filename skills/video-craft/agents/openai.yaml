@@ -1,0 +1,7 @@
+interface:
+  display_name: "视频制作工作手册"
+  short_description: "从卖点出发做宣传片和讲解片，三道闸加逐条审查"
+  default_prompt: "Use $video-craft to plan or review a promo or explainer video: derive three selling points and a logline, write beat reads and events per shot, pass the animatic, 15-second test and low-res gates, and check each stage against its numbered review list."
+
+policy:
+  allow_implicit_invocation: true
