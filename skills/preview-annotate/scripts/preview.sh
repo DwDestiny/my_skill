@@ -2,6 +2,7 @@
 # 匿名预览 + 批注：静态服务与 Cloudflare 快速隧道
 # 用法：
 #   preview.sh start  <构建目录> <工作目录> [端口]   启动服务和隧道，打印公开链接
+#     前端用同源接口时设 PREVIEW_PROXY=/api=https://后端[,/x=...]，这些前缀的请求转发到后端（reload 时沿用）
 #   preview.sh reload <工作目录>                     只重启服务（链接不变，用于重新构建后）
 #   preview.sh status <工作目录>                     查看进程与链接
 #   preview.sh stop   <工作目录>                     停止服务和隧道
@@ -26,11 +27,14 @@ port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
 # 后台启动时脱离当前会话；macOS 没有 setsid，只用 nohup。
 # 用数组直接启动，不包成函数：后台运行函数会多一层子 shell，pid 文件记下的就不是服务本身
-if command -v setsid >/dev/null 2>&1; then detach=(setsid nohup); else detach=(nohup); fi
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true >/dev/null 2>&1; then
+  detach=(setsid nohup systemd-run --user --scope --quiet --)   # 另开 scope：从机器人等服务里起的预览，服务重启时不会一起停
+elif command -v setsid >/dev/null 2>&1; then detach=(setsid nohup); else detach=(nohup); fi
 
 start_server() {
-  local work="$1" dist="$2" port="$3"
+  local work="$1" dist="$2" port="$3" proxy="${4:-}"
   "${detach[@]}" "$(node_bin)" "$here/server.mjs" --dir "$dist" --store "$work/annotations.json" --port "$port" \
+    ${proxy:+--proxy "$proxy"} \
     >"$work/server.log" 2>&1 < /dev/null &
   echo $! >"$work/server.pid"
   # 本实例的进程必须还活着，避免把别的服务当成本实例
@@ -48,9 +52,9 @@ case "$cmd" in
     command -v cloudflared >/dev/null || { echo "缺少 cloudflared" >&2; exit 1; }
     if alive "$work/server.pid" || alive "$work/tunnel.pid"; then echo "已在运行，先 stop 或用 reload" >&2; exit 1; fi
     if port_busy "$port"; then echo "端口 $port 已被占用，换一个端口" >&2; exit 1; fi
-    printf '%s\n%s\n' "$dist" "$port" >"$work/config"
+    printf '%s\n%s\n%s\n' "$dist" "$port" "${PREVIEW_PROXY:-}" >"$work/config"
     [ -f "$work/annotations.json" ] || echo '[]' >"$work/annotations.json"
-    start_server "$work" "$dist" "$port"
+    start_server "$work" "$dist" "$port" "${PREVIEW_PROXY:-}"
     "${detach[@]}" cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$port" >"$work/tunnel.log" 2>&1 < /dev/null &
     echo $! >"$work/tunnel.pid"
     url=""
@@ -69,9 +73,9 @@ case "$cmd" in
     echo "$url"
     ;;
   reload)
-    work="$(cd "$1" && pwd)"; dist="$(sed -n 1p "$work/config")"; port="$(sed -n 2p "$work/config")"
+    work="$(cd "$1" && pwd)"; dist="$(sed -n 1p "$work/config")"; port="$(sed -n 2p "$work/config")"; proxy="$(sed -n 3p "$work/config")"
     alive "$work/server.pid" && kill "$(cat "$work/server.pid")" && sleep 0.5
-    start_server "$work" "$dist" "$port"
+    start_server "$work" "$dist" "$port" "$proxy"
     cat "$work/url"
     ;;
   status)

@@ -13,6 +13,8 @@
     .hl{position:fixed;border:2px solid #2442ff;background:rgb(36 66 255/8%);border-radius:3px;display:none;pointer-events:none}
     .tag{position:fixed;background:#2442ff;color:#fff;font:600 11px/1 monospace;padding:4px 6px;border-radius:3px;display:none;pointer-events:none;max-width:60vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .bar{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;pointer-events:auto}
+    .grip{display:grid;place-items:center;width:24px;border:1px solid #d9ccb8;border-radius:999px;background:#fffcf7;color:#8a7f70;font:700 13px/1 sans-serif;letter-spacing:-3px;cursor:grab;user-select:none;touch-action:none}
+    .grip:active{cursor:grabbing}
     button{cursor:pointer;border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;background:#17140f;color:#fff;box-shadow:0 6px 20px rgb(0 0 0/22%)}
     button.on{background:#2442ff}
     button.ghost{background:#fffcf7;color:#17140f;border:1px solid #d9ccb8;box-shadow:none}
@@ -40,7 +42,7 @@
   <div class="panel"></div>
   <div class="hint">移动鼠标选组件 · 点击选中 · ↑ 选父级 ↓ 回子级 · Esc 取消</div>
   <div class="toast"></div>
-  <div class="bar"><button class="ghost list">批注列表 <span class="n">0</span></button><button class="pick">选组件批注</button></div>`;
+  <div class="bar"><span class="grip" title="按住拖开，别挡住页面；双击回到右下角">⋮⋮</span><button class="ghost list">批注列表 <span class="n">0</span></button><button class="pick">选组件批注</button></div>`;
   document.documentElement.appendChild(host);
 
   const $ = (s) => root.querySelector(s);
@@ -196,6 +198,26 @@
   pickBtn.onclick = () => { closePop(); setPicking(!picking); };
 
   $('.list').onclick = () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; renderPanel(); };
+  // 按钮挡住页面内容（例：右侧抽屉底部的按钮）时，按住左侧把手拖开；位置记在本机浏览器里，双击把手复位
+  const bar = $('.bar'), grip = $('.grip'), BAR_KEY = '__annot-bar';
+  const placeBar = (x, y) => {
+    const r = bar.getBoundingClientRect();
+    x = Math.min(Math.max(4, x), innerWidth - r.width - 4); y = Math.min(Math.max(4, y), innerHeight - r.height - 4);
+    Object.assign(bar.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+  };
+  try { const saved = JSON.parse(localStorage.getItem(BAR_KEY) || 'null'); if (saved) placeBar(saved.x, saved.y); } catch {}
+  grip.onpointerdown = (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const r = bar.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    grip.onpointermove = (m) => placeBar(m.clientX - dx, m.clientY - dy);
+    grip.onpointerup = () => {
+      grip.onpointermove = grip.onpointerup = null;
+      const at = bar.getBoundingClientRect();
+      try { localStorage.setItem(BAR_KEY, JSON.stringify({ x: at.left, y: at.top })); } catch {}
+    };
+  };
+  grip.ondblclick = () => { bar.removeAttribute('style'); try { localStorage.removeItem(BAR_KEY); } catch {} };
+  addEventListener('resize', () => { if (bar.style.left) { const r = bar.getBoundingClientRect(); placeBar(r.left, r.top); } });
 
   const here = () => all.filter((a) => a.route.split('?')[0] === location.pathname);
 
