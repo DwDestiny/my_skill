@@ -1,6 +1,6 @@
 // 预览服务：静态托管构建目录（SPA 回退），向 HTML 注入批注层，批注存本地 JSON
 // 用法：node server.mjs --dir <构建目录> --store <annotations.json> [--port 4192] [--proxy /api=https://后端,/x=...]
-// --proxy：把这些路径前缀的请求原样转发到后端（前端用同源接口时，预览页也能登录、取数据）
+// --proxy：把这些路径前缀的请求原样转发到后端（前端用同源接口时，预览页也能登录、取数据）；前缀结尾的 / 自动去掉；写错的项跳过并提示，其余照常生效
 // Input: 构建目录、批注文件路径、端口；同目录的 annot.js
 // Output: 127.0.0.1:<端口> 上的 HTTP 服务；/__annot 接口读写批注文件
 // Pos: preview.sh 启动的服务进程，Cloudflare 隧道把公开链接转发到这里
@@ -16,8 +16,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(args.dir || 'dist');
 const store = path.resolve(args.store || 'annotations.json');
 const port = Number(args.port || 4192);
-const proxies = String(args.proxy || '').split(',').filter(Boolean).map((s) => {
-  const i = s.indexOf('='); return { prefix: s.slice(0, i), target: new URL(s.slice(i + 1)) };
+const proxies = String(args.proxy || '').split(',').filter(Boolean).flatMap((s) => {
+  const i = s.indexOf('=');
+  if (i < 0) { console.error(`--proxy 跳过 "${s}"：缺少 "="，写法 /api=https://后端`); return []; }
+  const prefix = s.slice(0, i).replace(/\/+$/, '');
+  if (!s.startsWith('/')) { console.error(`--proxy 跳过 "${s}"：前缀要以 / 开头`); return []; }
+  if (!prefix) { console.error(`--proxy 跳过 "${s}"：前缀是 / 会把批注层也转走`); return []; }
+  try { return [{ prefix, target: new URL(s.slice(i + 1)) }]; }
+  catch { console.error(`--proxy 跳过 "${s}"：后端地址不是合法 URL`); return []; }
 });
 if (!fs.existsSync(path.join(dist, 'index.html'))) { console.error(`缺少 ${dist}/index.html，先构建`); process.exit(1); }
 
