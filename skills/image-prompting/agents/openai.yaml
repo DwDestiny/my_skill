@@ -1,0 +1,7 @@
+interface:
+  display_name: "作图提示词写法"
+  short_description: "写生图提示词的框架和方法论：构成、粒度、文字、参考图、迭代自评"
+  default_prompt: "Use $image-prompting to write or fix an image-generation prompt: state the picture's job, build the prompt from the framework parts at the right granularity, handle on-image text and reference images, then review the output with the checklist and change one variable per round."
+
+policy:
+  allow_implicit_invocation: true
